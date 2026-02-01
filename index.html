@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Question for Lisa</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #ffb6c1, #ff69b4, #ff1493);
+            font-family: 'Georgia', serif;
+            overflow: hidden;
+        }
+
+        .container {
+            text-align: center;
+            padding: 40px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            max-width: 500px;
+            position: relative;
+        }
+
+        .hearts {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            overflow: hidden;
+            top: 0;
+            left: 0;
+        }
+
+        .heart {
+            position: absolute;
+            font-size: 20px;
+            animation: fall linear infinite;
+            opacity: 0.7;
+        }
+
+        .heart-img {
+            position: absolute;
+            width: 80px;
+            height: 80px;
+            animation: fall linear infinite;
+            clip-path: path('M40 70 C40 70 5 45 5 25 C5 10 20 0 40 15 C60 0 75 10 75 25 C75 45 40 70 40 70 Z');
+            object-fit: cover;
+            object-position: center 20%;
+            border-radius: 0;
+        }
+
+        @keyframes fall {
+            0% {
+                transform: translateY(-100vh) rotate(0deg);
+            }
+            100% {
+                transform: translateY(100vh) rotate(360deg);
+            }
+        }
+
+        h1 {
+            color: #ff1493;
+            font-size: 2.5rem;
+            margin-bottom: 30px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .question {
+            font-size: 1.5rem;
+            color: #333;
+            margin-bottom: 40px;
+        }
+
+        .buttons {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+        }
+
+        .btn {
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: inherit;
+            min-width: 120px;
+        }
+
+        .btn-yes {
+            background: linear-gradient(135deg, #ff69b4, #ff1493);
+            color: white;
+            box-shadow: 0 4px 15px rgba(255, 20, 147, 0.4);
+            order: 2;
+        }
+
+        .btn-yes:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 20px rgba(255, 20, 147, 0.6);
+        }
+
+        .btn-no {
+            background: #ccc;
+            color: #666;
+            order: 1;
+            transition: transform 0.2s ease-out;
+        }
+
+        .result {
+            display: none;
+        }
+
+        .result h2 {
+            color: #ff1493;
+            font-size: 2rem;
+            margin-bottom: 20px;
+        }
+
+        .result img {
+            max-width: 100%;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+        .result p {
+            font-size: 1.3rem;
+            color: #333;
+            margin-top: 20px;
+        }
+
+        .big-heart {
+            font-size: 4rem;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+    </style>
+</head>
+<body>
+    <div class="hearts" id="hearts"></div>
+
+    <div class="container">
+        <div class="question-section" id="questionSection">
+            <h1>Hey Lisa!</h1>
+            <p class="question">Will you be my Valentine?</p>
+            <div class="buttons">
+                <button class="btn btn-yes" id="yesBtn" onclick="sayYes()">Yes!</button>
+                <button class="btn btn-no" id="noBtn">No</button>
+            </div>
+        </div>
+
+        <div class="result" id="result">
+            <div class="big-heart">💖</div>
+            <h2>YAYYYY!</h2>
+            <p>I knew you'd say yes!</p>
+            <img src="https://media.giphy.com/media/xl5QdxfNonh3q/giphy.gif" alt="Hehe Boy Meme">
+            <p>You just made me the happiest person! 💕</p>
+        </div>
+    </div>
+
+    <script>
+        // Create falling hearts (emoji + images)
+        function createHearts() {
+            const heartsContainer = document.getElementById('hearts');
+            const heartSymbols = ['💕', '💖', '💗', '💓', '💝', '❤️'];
+            const images = ['img1.jpeg', 'img2.jpeg', 'img3.jpeg', 'img4.jpeg'];
+
+            // Emoji hearts
+            for (let i = 0; i < 15; i++) {
+                const heart = document.createElement('div');
+                heart.className = 'heart';
+                heart.textContent = heartSymbols[Math.floor(Math.random() * heartSymbols.length)];
+                heart.style.left = Math.random() * 100 + 'vw';
+                heart.style.animationDuration = (Math.random() * 3 + 4) + 's';
+                heart.style.animationDelay = Math.random() * 5 + 's';
+                heart.style.fontSize = (Math.random() * 20 + 15) + 'px';
+                heartsContainer.appendChild(heart);
+            }
+
+            // Image hearts
+            for (let i = 0; i < 12; i++) {
+                const img = document.createElement('img');
+                img.className = 'heart-img';
+                img.src = images[i % 4];
+                img.style.left = Math.random() * 90 + 'vw';
+                img.style.animationDuration = (Math.random() * 4 + 5) + 's';
+                img.style.animationDelay = Math.random() * 6 + 's';
+                const size = Math.random() * 40 + 60;
+                img.style.width = size + 'px';
+                img.style.height = size + 'px';
+                heartsContainer.appendChild(img);
+            }
+        }
+        createHearts();
+
+        // Make the No button dodge the cursor
+        const noBtn = document.getElementById('noBtn');
+        const yesBtn = document.getElementById('yesBtn');
+        let noBtnX = 0;
+        let noBtnY = 0;
+
+        document.addEventListener('mousemove', function(e) {
+            const rect = noBtn.getBoundingClientRect();
+            const btnCenterX = rect.left + rect.width / 2;
+            const btnCenterY = rect.top + rect.height / 2;
+
+            const distX = e.clientX - btnCenterX;
+            const distY = e.clientY - btnCenterY;
+            const distance = Math.sqrt(distX * distX + distY * distY);
+
+            // If cursor is within 100px of the button, move away
+            if (distance < 100) {
+                const moveX = (distX / distance) * -80;
+                const moveY = (distY / distance) * -80;
+
+                noBtnX += moveX * 0.3;
+                noBtnY += moveY * 0.3;
+
+                // Keep button within viewport
+                const maxX = window.innerWidth - rect.width - 50;
+                const maxY = window.innerHeight - rect.height - 50;
+                noBtnX = Math.max(-150, Math.min(150, noBtnX));
+                noBtnY = Math.max(-100, Math.min(100, noBtnY));
+
+                noBtn.style.transform = `translate(${noBtnX}px, ${noBtnY}px)`;
+            }
+        });
+
+        noBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            // Even if they somehow click it, move it away
+            noBtnX += (Math.random() - 0.5) * 200;
+            noBtnY += (Math.random() - 0.5) * 100;
+            noBtn.style.transform = `translate(${noBtnX}px, ${noBtnY}px)`;
+        });
+
+        // Show result when Yes is clicked
+        function sayYes() {
+            document.getElementById('questionSection').style.display = 'none';
+            document.getElementById('result').style.display = 'block';
+
+            // Add extra hearts celebration
+            for (let i = 0; i < 30; i++) {
+                setTimeout(() => {
+                    const heart = document.createElement('div');
+                    heart.className = 'heart';
+                    heart.textContent = '💖';
+                    heart.style.left = Math.random() * 100 + 'vw';
+                    heart.style.animationDuration = '3s';
+                    heart.style.fontSize = '30px';
+                    document.getElementById('hearts').appendChild(heart);
+                }, i * 100);
+            }
+        }
+    </script>
+</body>
+</html>
