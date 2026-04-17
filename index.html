@@ -173,33 +173,50 @@
     </div>
 
     <script>
+        // Remote spawn options via URL query params, e.g.
+        //   ?emojis=30&images=20&speed=fast&size=large&symbols=💕,💖
+        const params = new URLSearchParams(window.location.search);
+        const clampInt = (v, min, max, fallback) => {
+            const n = parseInt(v, 10);
+            return Number.isFinite(n) ? Math.max(min, Math.min(max, n)) : fallback;
+        };
+        const speedMultipliers = { slow: 1.75, normal: 1, fast: 0.5 };
+        const sizeMultipliers = { small: 0.6, normal: 1, large: 1.6 };
+        const spawnOptions = {
+            emojis: clampInt(params.get('emojis'), 0, 200, 15),
+            images: clampInt(params.get('images'), 0, 200, 12),
+            speed: speedMultipliers[params.get('speed')] ?? 1,
+            size: sizeMultipliers[params.get('size')] ?? 1,
+            symbols: (params.get('symbols') || '💕,💖,💗,💓,💝,❤️').split(',').filter(Boolean),
+        };
+
         // Create falling hearts (emoji + images)
         function createHearts() {
             const heartsContainer = document.getElementById('hearts');
-            const heartSymbols = ['💕', '💖', '💗', '💓', '💝', '❤️'];
+            const heartSymbols = spawnOptions.symbols;
             const images = ['img1.jpeg', 'img2.jpeg', 'img3.jpeg', 'img4.jpeg'];
 
             // Emoji hearts
-            for (let i = 0; i < 15; i++) {
+            for (let i = 0; i < spawnOptions.emojis; i++) {
                 const heart = document.createElement('div');
                 heart.className = 'heart';
                 heart.textContent = heartSymbols[Math.floor(Math.random() * heartSymbols.length)];
                 heart.style.left = Math.random() * 100 + 'vw';
-                heart.style.animationDuration = (Math.random() * 3 + 4) + 's';
+                heart.style.animationDuration = ((Math.random() * 3 + 4) * spawnOptions.speed) + 's';
                 heart.style.animationDelay = Math.random() * 5 + 's';
-                heart.style.fontSize = (Math.random() * 20 + 15) + 'px';
+                heart.style.fontSize = ((Math.random() * 20 + 15) * spawnOptions.size) + 'px';
                 heartsContainer.appendChild(heart);
             }
 
             // Image hearts
-            for (let i = 0; i < 12; i++) {
+            for (let i = 0; i < spawnOptions.images; i++) {
                 const img = document.createElement('img');
                 img.className = 'heart-img';
                 img.src = images[i % 4];
                 img.style.left = Math.random() * 90 + 'vw';
-                img.style.animationDuration = (Math.random() * 4 + 5) + 's';
+                img.style.animationDuration = ((Math.random() * 4 + 5) * spawnOptions.speed) + 's';
                 img.style.animationDelay = Math.random() * 6 + 's';
-                const size = Math.random() * 40 + 60;
+                const size = (Math.random() * 40 + 60) * spawnOptions.size;
                 img.style.width = size + 'px';
                 img.style.height = size + 'px';
                 heartsContainer.appendChild(img);
@@ -260,8 +277,8 @@
                     heart.className = 'heart';
                     heart.textContent = '💖';
                     heart.style.left = Math.random() * 100 + 'vw';
-                    heart.style.animationDuration = '3s';
-                    heart.style.fontSize = '30px';
+                    heart.style.animationDuration = (3 * spawnOptions.speed) + 's';
+                    heart.style.fontSize = (30 * spawnOptions.size) + 'px';
                     document.getElementById('hearts').appendChild(heart);
                 }, i * 100);
             }
